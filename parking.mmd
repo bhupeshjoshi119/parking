@@ -1,0 +1,90 @@
+erDiagram
+    VEHICLE ||--o{ VEHICLE_CATEGORY : "has"
+    VEHICLE ||--o{ PARKING_SESSION : "participates_in"
+    PARKING_SPOT ||--o{ PARKING_SESSION : "used_by"
+    PARKING_ZONE ||--o{ PARKING_SPOT : "contains"
+    PARKING_SPOT ||--o{ PARKING_SPOT_CATEGORY : "belongs_to"
+    PARKING_SESSION ||--o{ PARKING_TICKET : "issued_with"
+    PARKING_SESSION ||--o{ PAYMENT : "has"
+    PARKING_SESSION ||--|| VEHICLE : "belongs_to"
+    PARKING_SESSION ||--|| PARKING_SPOT : "occupies"
+
+    %% Main Entities
+    VEHICLE {
+        string vehicle_id PK
+        string registration_number
+        string owner_name
+        string contact_number
+        datetime first_entry
+        string vehicle_category_id FK
+    }
+
+    VEHICLE_CATEGORY {
+        string vehicle_category_id PK
+        string category_name "Car / Bike / SUV / Cab / EV / Bus"
+        decimal base_rate_per_hour
+        string description
+    }
+
+    PARKING_ZONE {
+        string zone_id PK
+        string zone_name "A / B / C / VIP / Merchandise"
+        int level_number
+        string description
+        int total_spots
+        int occupied_spots
+    }
+
+    PARKING_SPOT {
+        string spot_id PK
+        string spot_number "A-101, VIP-05"
+        string zone_id FK
+        string spot_category_id FK
+        boolean is_occupied "Derived from active sessions"
+        boolean is_reserved "For specific categories"
+    }
+
+    PARKING_SPOT_CATEGORY {
+        string spot_category_id PK
+        string category_name "General / Cosplayer / Exhibitor / VIP / Staff / EV_Charging / Creator"
+        string access_level "Standard / Restricted"
+        decimal premium_rate_multiplier
+        string description
+    }
+
+    PARKING_SESSION {
+        string session_id PK
+        string vehicle_id FK
+        string spot_id FK
+        string ticket_id FK
+        datetime entry_timestamp
+        datetime exit_timestamp "NULL if still inside"
+        string status "Active / Completed / Cancelled"
+        decimal duration_hours "Calculated"
+        decimal base_amount
+        string payment_status "Pending / Paid / Failed"
+    }
+
+    PARKING_TICKET {
+        string ticket_id PK
+        string ticket_number "Unique QR / Barcode"
+        string session_id FK
+        datetime issued_at
+        string qr_code
+        string status "Valid / Expired / Used"
+    }
+
+    PAYMENT {
+        string payment_id PK
+        string session_id FK
+        decimal amount
+        datetime payment_timestamp
+        string payment_method "UPI / Card / Cash / Wallet"
+        string transaction_id
+        string status "Success / Failed / Refunded"
+        string receipt_number
+    }
+
+    %% Additional supporting relationship for reserved access
+    PARKING_SPOT_CATEGORY ||--o{ PARKING_SPOT : "applied_to"
+    VEHICLE_CATEGORY ||--o{ PARKING_SPOT_CATEGORY : "compatible_with"
